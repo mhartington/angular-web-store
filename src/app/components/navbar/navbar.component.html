@@ -1,0 +1,37 @@
+<nav class="bg-white shadow-sm">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between h-16">
+      <a routerLink="/" class="text-xl font-bold text-gray-800"> E-Shop </a>
+
+      <div class="flex items-center space-x-4">
+        <!-- Cart Link -->
+        @if (isAuthenticated()) {
+          <a routerLink="/cart" class="relative">
+            <mat-icon
+              fontIcon="shopping_cart"
+              class="h-6 w-6 text-gray-600"
+            ></mat-icon>
+            @if(cartItems().quantity){
+              <span class="absolute -top-2 -right-2 bg-blue-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">{{cartItems().quantity}}</span>
+            }
+          </a>
+          <button
+            class="flex items-center text-gray-600 hover:text-gray-800"
+            (click)="logOutAccount()"
+          >
+            <mat-icon fontIcon="logout" class="h-6 w-6"></mat-icon>
+          </button>
+        } @else {
+          <a routerLink="/login">
+            <mat-icon
+              fontIcon="person_outline"
+              class="h-6 w-6 text-gray-600"
+            ></mat-icon>
+          </a>
+        }
+
+        <!-- Login/User Link -->
+      </div>
+    </div>
+  </div>
+</nav>

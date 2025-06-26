@@ -1,0 +1,46 @@
+    <div>
+      <div class="mb-8 flex flex-col sm:flex-row gap-4">
+        <div class="relative flex-1">
+          <!-- <Search class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" /> -->
+          <input
+            type="text"
+            autoComplete="false"
+            placeholder="Search products..."
+            class="w-full pl-10 pr-4 py-2 border rounded-lg"
+            [value]="search()"
+            (input)="setSearch($event)"
+          />
+        </div>
+        <select
+          class="px-4 py-2 border rounded-lg bg-white"
+          (change)="setCategory($event)"
+          [value]="category()"
+        >
+          <option value="">All Categories</option>
+          <option value="electronics">Electronics</option>
+          <option value="clothing">Clothing</option>
+          <option value="accessories">Accessories</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        @if(data.isLoading()){
+          <div class="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">
+            <p class="text-center text-gray-500">Loading products...</p>
+          </div>
+        } @else {
+          @for (product of filteredProducts(); track product.id) {
+            <a [routerLink]="['/products/' + product.id]" class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow">
+              <img [src]="product.image" [alt]="product.name" class="w-full h-48 object-cover rounded-lg mb-4" />
+              <div class="p-4">
+                <h3 class="text-lg font-semibold text-gray-800">{{product.name}}</h3>
+                <p class="text-gray-600 mt-1">${{product.price.toFixed(2)}}</p>
+                <p class="text-sm text-gray-500 mt-2">
+                  {{product.description.slice(0, 100)}}...
+                </p>
+              </div>
+            </a>
+          }
+        }
+      </div>
+    </div>

@@ -1,0 +1,32 @@
+<div class="max-w-md mx-auto">
+  <h1 class="text-2xl font-bold mb-8">Login</h1>
+  <div class="bg-white rounded-lg shadow-sm p-6">
+    <form [formGroup]="loginForm" (ngSubmit)="mockLogin()">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700"
+            >Email</label
+          >
+          <input
+            formControlName="email"
+            type="email"
+            required
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700"
+            >Password</label
+          >
+          <input
+            type="password"
+            required
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            formControlName="password"
+          />
+        </div>
+      </div>
+      <button type="submit" [disabled]="loginForm.invalid" class="mt-6 w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 disabled:opacity-50">Login</button>
+    </form>
+  </div>
+</div>
