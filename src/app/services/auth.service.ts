@@ -1,21 +1,22 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { User } from '../types/';
-import { httpResource } from '@angular/common/http';
 import { StateService } from './state.service';
 import { getProfile } from '../utils/api';
 
-type UserResponse = {
+interface UserResponse {
   user: User;
-};
+}
 @Injectable({
   providedIn: 'root',
 })
 export class AuthContext {
   private stateService = inject(StateService);
   user = signal<User | unknown>({});
-
-  dataQuery = this.stateService.query<UserResponse>('userProfile', getProfile);
   isAuthenticated = signal(false);
+
+  dataQuery = this.stateService.query<UserResponse>('userProfile', getProfile, {
+    enabled: this.isAuthenticated,
+  });
   constructor() {
     effect(() => {
       const data = this.dataQuery.data();
@@ -26,5 +27,6 @@ export class AuthContext {
         this.isAuthenticated.set(false);
       }
     });
+  this.dataQuery.refetch();
   }
 }

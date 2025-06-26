@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(withEventReplay()),
     {
       provide: MAT_SNACK_BAR_DEFAULT_OPTIONS,
-      useValue: { duration: 4000, horizontalPosition: 'end' },
+      useValue: { duration: 4000, horizontalPosition: 'end', verticalPosition: 'bottom' },
     },
   ],
 };

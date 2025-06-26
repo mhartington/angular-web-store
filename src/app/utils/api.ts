@@ -77,7 +77,14 @@ export async function logout() {
   return response.json();
 }
 
-export async function checkout(shippingAddress: any) {
+interface ShippingAddress {
+  street: '';
+  city: '';
+  state: '';
+  country: '';
+  zip: '';
+}
+export async function checkout(shippingAddress: ShippingAddress) {
   const response = await fetch(`${API_URL}/orders`, {
     ...authFetchOptions,
     method: 'POST',

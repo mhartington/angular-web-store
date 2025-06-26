@@ -4,10 +4,11 @@ import { StateService } from '../../services/state.service';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { addToCart, getProduct } from '../../utils/api';
+import { NgOptimizedImage } from '@angular/common';
 @Component({
   selector: 'app-product-detail',
   templateUrl: './product-detail.component.html',
-  imports: [MatIconModule],
+  imports: [MatIconModule, NgOptimizedImage],
 })
 export class ProductDetail {
   readonly quantity = signal(1);

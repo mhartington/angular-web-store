@@ -3,14 +3,15 @@ import { Product } from '../../types';
 import { RouterLink } from '@angular/router';
 import { StateService } from '../../services/state.service';
 import { getProducts } from '../../utils/api';
+import { NgOptimizedImage } from '@angular/common';
 
-type ProductResponse = {
-  products: Array<Product>;
-};
+interface ProductResponse {
+  products: Product[];
+}
 @Component({
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
-  imports: [RouterLink],
+  imports: [RouterLink, NgOptimizedImage],
 })
 export class ProductList {
   category = signal('');
