@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Product } from '../../types';
 import { QueryState } from '../../services/state.service';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,6 +8,7 @@ import { JsonPipe, NgOptimizedImage } from '@angular/common';
 @Component({
   selector: 'app-product-detail',
   templateUrl: './product-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatIconModule, NgOptimizedImage, JsonPipe],
 })
 export class ProductDetail {

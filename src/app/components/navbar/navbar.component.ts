@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthContext } from '../../services/auth.service';
 import { QueryState } from '../../services/state.service';
@@ -14,6 +14,7 @@ export interface CartResponse {
 @Component({
   selector: 'nav-bar',
   templateUrl: './navbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, MatIconModule],
 })
 export class NavbarComponent {

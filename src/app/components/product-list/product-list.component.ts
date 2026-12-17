@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Product } from '../../types';
 import { RouterLink } from '@angular/router';
 import { QueryState } from '../../services/state.service';
@@ -11,6 +11,7 @@ interface ProductResponse {
 @Component({
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, NgOptimizedImage],
 })
 export class ProductList {

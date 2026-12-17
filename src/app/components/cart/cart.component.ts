@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthContext } from '../../services/auth.service';
 import { QueryState } from '../../services/state.service';
@@ -12,6 +12,7 @@ export interface CartResponse {
 @Component({
   selector: 'app-cart',
   templateUrl: './cart.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, MatIconModule],
 })
 export class CartComponent {
