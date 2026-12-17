@@ -1,15 +1,20 @@
-import { Component, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Product } from '../../types';
 import { QueryState } from '../../services/state.service';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { addToCart, getProduct } from '../../utils/api';
-import { JsonPipe, NgOptimizedImage } from '@angular/common';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { NgOptimizedImage } from '@angular/common';
 @Component({
   selector: 'app-product-detail',
   templateUrl: './product-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatIconModule, NgOptimizedImage, JsonPipe],
+  imports: [MatIconModule, NgOptimizedImage],
 })
 export class ProductDetail {
   readonly quantity = signal(1);

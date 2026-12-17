@@ -1,9 +1,15 @@
-import { Component, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Product } from '../../types';
 import { RouterLink } from '@angular/router';
 import { QueryState } from '../../services/state.service';
 import { getProducts } from '../../utils/api';
-import { NgOptimizedImage } from '@angular/common';
 
 interface ProductResponse {
   products: Product[];
@@ -11,8 +17,7 @@ interface ProductResponse {
 @Component({
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, NgOptimizedImage],
+  imports: [RouterLink],
 })
 export class ProductList {
   readonly queryState = inject(QueryState);

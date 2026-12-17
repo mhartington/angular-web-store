@@ -1,3 +1,5 @@
+import type { Product } from '../types';
+
 const API_URL = 'http://localhost:3000/api';
 
 const authFetchOptions: RequestInit = {
@@ -7,7 +9,7 @@ const authFetchOptions: RequestInit = {
   },
 };
 
-export async function getProducts(category?: string) {
+export async function getProducts(category?: string): Promise<{ products: Product[] }> {
   const url = new URL(`${API_URL}/products`);
   if (category) {
     url.searchParams.set('category', category);
