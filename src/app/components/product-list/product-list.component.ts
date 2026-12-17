@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Product } from '../../types';
 import { RouterLink } from '@angular/router';
-import { StateService } from '../../services/state.service';
+import { QueryState } from '../../services/state.service';
 import { getProducts } from '../../utils/api';
 import { NgOptimizedImage } from '@angular/common';
 
@@ -14,17 +14,17 @@ interface ProductResponse {
   imports: [RouterLink, NgOptimizedImage],
 })
 export class ProductList {
+  readonly queryState = inject(QueryState);
   category = signal('');
   search = signal('');
-  readonly stateService = inject(StateService);
-  data = this.stateService.query<ProductResponse>(`products`, async () =>
-    getProducts(this.category()),
-  );
-
+  data = this.queryState.query<ProductResponse>({
+    key: `products`,
+    queryFn: () => getProducts(this.category()!),
+  });
   filteredProducts = computed(
     () =>
       this.data
-        .data()
+        .value()
         ?.products?.filter((product) =>
           product.name.toLowerCase().includes(this.search().toLowerCase()),
         ) || [],
@@ -32,7 +32,7 @@ export class ProductList {
 
   constructor() {
     effect(() => {
-      this.data.refetch();
+      this.data.reload();
     });
   }
 

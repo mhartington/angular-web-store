@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { StateService } from '../../services/state.service';
+import { QueryState } from '../../services/state.service';
 import { checkout } from '../../utils/api';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -9,7 +9,7 @@ import { Router } from '@angular/router';
   imports: [ReactiveFormsModule],
 })
 export class CheckoutComponent {
-  readonly stateService = inject(StateService);
+  readonly queryState = inject(QueryState);
   private router = inject(Router)
   readonly fb = inject(FormBuilder);
 
@@ -30,7 +30,7 @@ export class CheckoutComponent {
     const shippingAddress = this.shippingAddress.value;
     await checkout(shippingAddress);
     this.isPending.set(false);
-    this.stateService.invalidateQuery('cartData');
+    this.queryState.invalidateQuery('cartData');
     this.router.navigate(['/']);
   }
 }

@@ -1,40 +1,38 @@
 import { Injectable, signal, Signal, effect, EffectRef } from '@angular/core';
 
-type QueryState<T> = {
-  data: Signal<T | null>;
+interface IQuery<T> {
+  value: Signal<T | null>;
   isLoading: Signal<boolean>;
-  error: Signal<any>;
-  refetch: () => void;
+  error: Signal<unknown>;
+  reload: () => void;
   invalidate: () => void;
-};
+}
 
-type QueryOptions = {
+interface QueryOptions<T> {
+  key: string;
+  queryFn: () => Promise<T>;
   enabled?: Signal<unknown>;
-};
+}
 
 @Injectable({ providedIn: 'root' })
-export class StateService {
-  private queries = new Map<string, QueryState<any>>();
+export class QueryState {
+  private queries = new Map<string, IQuery<unknown>>();
   private effects = new Map<string, EffectRef>();
 
-  query<T>(
-    key: string,
-    fetcher: () => Promise<T>,
-    options: QueryOptions = {}
-  ): QueryState<T> {
-    if (this.queries.has(key)) {
-      return this.queries.get(key)!;
+  query<T>(queryOpts: QueryOptions<T>): IQuery<T> {
+    if (this.queries.has(queryOpts.key)) {
+      return this.queries.get(queryOpts.key)! as IQuery<T>;
     }
 
     const data = signal<T | null>(null);
     const isLoading = signal<boolean>(false);
-    const error = signal<any>(null);
+    const error = signal<unknown>(null);
 
     const load = async () => {
       isLoading.set(true);
       error.set(null);
       try {
-        const result = await fetcher();
+        const result = await queryOpts.queryFn();
         data.set(result);
       } catch (err) {
         error.set(err);
@@ -44,29 +42,29 @@ export class StateService {
     };
 
     // Only run the query if enabled is true (or not provided)
-    if (options.enabled) {
+    if (queryOpts.enabled) {
       const effectRef = effect(() => {
-        if (options.enabled!()) {
+        if (queryOpts.enabled!()) {
           load();
         }
       });
-      this.effects.set(key, effectRef);
+      this.effects.set(queryOpts.key, effectRef);
     } else {
       load();
     }
 
-    const state: QueryState<T> = {
-      data,
+    const state: IQuery<T> = {
+      value: data,
       isLoading,
       error,
-      refetch: load,
+      reload: load,
       invalidate: async () => {
         data.set(null);
         load();
       },
     };
 
-    this.queries.set(key, state);
+    this.queries.set(queryOpts.key, state);
     return state;
   }
 

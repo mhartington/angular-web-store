@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthContext } from '../../services/auth.service';
-import { StateService } from '../../services/state.service';
+import { QueryState } from '../../services/state.service';
 import { Cart } from '../../types';
 import { getCart, removeFromCart, updateCartItem } from '../../utils/api';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,18 +16,20 @@ export interface CartResponse {
 })
 export class CartComponent {
   readonly authService = inject(AuthContext);
-  readonly stateService = inject(StateService);
+  readonly queryState = inject(QueryState);
   readonly snackbar = inject(MatSnackBar);
   readonly isAuthenticated = this.authService.isAuthenticated;
 
-  cartData = this.stateService.query<CartResponse>('cartData', getCart, {
+  cartData = this.queryState.query<CartResponse>({
+    key: 'cartData',
+    queryFn: getCart,
     enabled: this.isAuthenticated,
   });
 
   async removeItem(id: string) {
     try {
       await removeFromCart(id);
-      this.stateService.invalidateQuery('cartData');
+      this.queryState.invalidateQuery('cartData');
       this.snackbar.open('Item removed');
     } catch (e) {
       this.snackbar.open('Failed to remove item');
@@ -37,7 +39,7 @@ export class CartComponent {
   async updateItem(productId: string, quantity: number) {
     try {
       await updateCartItem(productId, quantity);
-      this.stateService.invalidateQuery('cartData');
+      this.queryState.invalidateQuery('cartData');
     } catch (e) {
       console.log(e);
       this.snackbar.open('Failed to update item');

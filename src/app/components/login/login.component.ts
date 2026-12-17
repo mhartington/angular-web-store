@@ -9,7 +9,7 @@ import { Router } from '@angular/router';
 import { AuthContext } from '../../services/auth.service';
 import { login } from '../../utils/api';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { StateService } from '../../services/state.service';
+import { QueryState } from '../../services/state.service';
 
 @Component({
   selector: 'app-login',
@@ -18,7 +18,7 @@ import { StateService } from '../../services/state.service';
 })
 export class LoginComponent {
   readonly loginForm: FormGroup;
-  readonly stateService = inject(StateService);
+  readonly queryState = inject(QueryState);
   readonly authService = inject(AuthContext);
   readonly fb = inject(FormBuilder);
   readonly router = inject(Router);
@@ -34,7 +34,7 @@ export class LoginComponent {
     const { email, password } = this.loginForm.value;
     try {
       await login(email, password);
-      this.stateService.invalidateQueries();
+      this.queryState.invalidateQueries();
       this.snackbar.open('Logged in successfully');
       this.router.navigate(['/']);
     } catch (e) {

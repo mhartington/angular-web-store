@@ -3,8 +3,9 @@
         <div class="md:flex">
           @if(data.isLoading()) {
             <p>Loading...</p>
-          } @else {
-            @let product = data.data()!.product;
+          }
+          @else {
+            @let product = data.value()!.product;
           <div class="md:flex-shrink-0">
             <img
               [ngSrc]="product.image"
@@ -52,6 +53,7 @@
           </div>
 
           }
+
         </div>
       </div>
     </div>
