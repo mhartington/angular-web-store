@@ -2,7 +2,6 @@ import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
   provideExperimentalWebMcpTools,
-  provideZonelessChangeDetection,
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
@@ -12,19 +11,16 @@ import {
   withEventReplay,
   withNoIncrementalHydration
 } from '@angular/platform-browser';
-import { MAT_SNACK_BAR_DEFAULT_OPTIONS } from '@angular/material/snack-bar';
+import { IMAGE_LOADER } from '@angular/common';
 import { getProducts } from './utils/api';
+import { pexelsImageLoader } from './utils/image-loader';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection(),
     provideRouter(routes, withComponentInputBinding()),
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
-    {
-      provide: MAT_SNACK_BAR_DEFAULT_OPTIONS,
-      useValue: { duration: 4000, horizontalPosition: 'end', verticalPosition: 'bottom' },
-    },
+    { provide: IMAGE_LOADER, useValue: pexelsImageLoader },
     provideExperimentalWebMcpTools([
       {
         name: 'searchCatalog',
@@ -41,7 +37,7 @@ export const appConfig: ApplicationConfig = {
           required: ['query'],
           additionalProperties: false,
         },
-        annotations: { readOnlyHint: true },
+        annotations: { readOnlyHint: true, untrustedContentHint: true },
         execute: async ({ query, maxPrice }) => {
           // Agents don't always follow the schema, so check at runtime too.
           if (typeof query !== 'string') throw new Error(`Invalid query: ${query}`);

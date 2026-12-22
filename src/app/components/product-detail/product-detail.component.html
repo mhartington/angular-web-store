@@ -1,11 +1,24 @@
     <div class="max-w-4xl mx-auto">
       <div class="bg-white rounded-lg shadow-sm overflow-hidden">
         <div class="md:flex">
-          @if(data.isLoading()) {
-            <p>Loading...</p>
-          }
-          @else {
-            @let product = data.value()!.product;
+          <div role="status">
+            @if (data.isLoading()) {
+              <p>Loading...</p>
+            }
+          </div>
+          @if (data.status() === 'error') {
+            <div role="alert" class="p-8">
+              <p class="text-gray-600">We couldn't load this product.</p>
+              <button
+                type="button"
+                (click)="data.reload()"
+                class="mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700"
+              >
+                Try again
+              </button>
+            </div>
+          } @else if (data.hasValue()) {
+            @let product = data.value().product;
           <div class="md:flex-shrink-0">
             <img
               [ngSrc]="product.image"
@@ -27,6 +40,8 @@
             <div class="mt-6">
               <div class="flex items-center space-x-4">
                 <button
+                  type="button"
+                  aria-label="Decrease quantity"
                   (click)="decrease()"
                   class="p-2 rounded-full hover:bg-gray-100"
                 >
@@ -34,8 +49,10 @@
                 <mat-icon  class="h-4 w-4" fontIcon="remove"></mat-icon>
 
                 </button>
-                <span class="text-lg font-medium">{{quantity()}}</span>
+                <span class="text-lg font-medium" aria-live="polite">{{quantity()}}</span>
                 <button
+                  type="button"
+                  aria-label="Increase quantity"
                   (click)="add()"
                   class="p-2 rounded-full hover:bg-gray-100"
                 >
@@ -43,11 +60,12 @@
                 </button>
               </div>
               <button
+                type="button"
                 (click)="addToCart()"
+                [disabled]="isAdding()"
                 class="mt-6 w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
-                Add to cart
-                <!-- {addToCartMutation.isPending ? 'Adding...' : 'Add to Cart'} -->
+                {{ isAdding() ? 'Adding...' : 'Add to cart' }}
               </button>
             </div>
           </div>

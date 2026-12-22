@@ -1,44 +1,28 @@
-import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { AuthContext } from '../../services/auth.service';
-import { QueryState } from '../../services/state.service';
-import { Cart } from '../../types';
-import { MatIconModule } from '@angular/material/icon';
-import { getCart, logout } from '../../utils/api';
-import { MatSnackBar } from '@angular/material/snack-bar';
-
-export interface CartResponse {
-  cart: Cart;
-}
+import { CartService } from '../../services/cart.service';
+import { Notifier } from '../../services/notifier.service';
 
 @Component({
-  selector: 'nav-bar',
+  selector: 'app-navbar',
   templateUrl: './navbar.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, MatIconModule],
 })
 export class NavbarComponent {
-  readonly queryState = inject(QueryState);
-  readonly authService = inject(AuthContext);
-  readonly snackbar = inject(MatSnackBar);
+  private readonly authService = inject(AuthContext);
+  private readonly notifier = inject(Notifier);
 
   readonly isAuthenticated = this.authService.isAuthenticated;
-  readonly cartData = this.queryState.query<CartResponse>(
-    {
-    key: 'cartData',
-    queryFn: getCart,
-    enabled: this.isAuthenticated
-    }
-  );
+  readonly itemCount = inject(CartService).itemCount;
 
-  readonly cartItems = computed<{ quantity: number }>(() => {
-    const items = this.cartData.value()?.cart?.items;
-    const quantity = items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
-    return { quantity };
-  });
   async logOutAccount() {
-    await logout();
-    this.snackbar.open('Logged out successfully');
-    this.queryState.invalidateQueries();
+    try {
+      await this.authService.logout();
+      void this.notifier.open('Logged out successfully');
+    } catch {
+      void this.notifier.open('Failed to log out');
+    }
   }
 }

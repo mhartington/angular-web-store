@@ -1,34 +1,51 @@
-import { effect, inject, Injectable, signal } from '@angular/core';
-import { User } from '../types/';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { getProfile, login, logout } from '../utils/api';
 import { QueryState } from './state.service';
-import { getProfile } from '../utils/api';
 
-interface UserResponse {
-  user: User;
-}
 @Injectable({
   providedIn: 'root',
 })
 export class AuthContext {
-  private queryState = inject(QueryState);
-  user = signal<User | unknown>({});
-  isAuthenticated = signal(false);
+  private readonly queryState = inject(QueryState);
 
-  dataQuery = this.queryState.query<UserResponse>({
+  // Whether a session may exist. The server never has the user's cookie, so it doesn't check.
+  private readonly checkSession = signal(isPlatformBrowser(inject(PLATFORM_ID)));
+
+  private readonly profile = this.queryState.query({
     key: 'userProfile',
     queryFn: getProfile,
-    enabled: this.isAuthenticated,
+    enabled: this.checkSession,
   });
-  constructor() {
-    effect(() => {
-      const data = this.dataQuery.value();
-      if (data && data.user) {
-        this.user.set(data.user);
-        this.isAuthenticated.set(true);
-      } else {
-        this.isAuthenticated.set(false);
-      }
-    });
-    this.dataQuery.reload();
+
+  // The query keeps its old value when a refetch fails, so a failed check must be handled here.
+  readonly user = computed(() =>
+    this.profile.error() ? null : (this.profile.value()?.user ?? null),
+  );
+  readonly isAuthenticated = computed(() => this.user() !== null);
+  /** Whether it isn't known yet if the user is signed in. */
+  readonly isChecking = computed(() => !this.isAuthenticated() && this.profile.isLoading());
+
+  /** Resolves once the current profile check has succeeded or failed. */
+  whenReady(): Promise<void> {
+    return this.profile.whenSettled();
+  }
+
+  /** Rejects if the credentials are wrong or the profile can't be loaded afterwards. */
+  async login(email: string, password: string): Promise<void> {
+    await login(email, password);
+    this.queryState.reset();
+    this.checkSession.set(true);
+    await this.profile.reload();
+    if (!this.isAuthenticated()) {
+      throw new Error('Failed to load the user profile after login');
+    }
+  }
+
+  /** Rejects if the request fails, in which case the user stays signed in. */
+  async logout(): Promise<void> {
+    await logout();
+    // Disables the profile query, which signs the user out and so disables the cart query too.
+    this.checkSession.set(false);
   }
 }

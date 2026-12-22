@@ -10,6 +10,9 @@ import { join } from 'node:path';
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
+// Allowed hosts: localhost and 127.0.0.1 come from `security.allowedHosts` in angular.json.
+// Add deployment hostnames with the NG_ALLOWED_HOSTS environment variable (comma-separated); the two
+// lists are merged. Don't pass `allowedHosts` here: it would make Angular ignore NG_ALLOWED_HOSTS.
 const angularApp = new AngularNodeAppEngine({
   // TODO: This is a security-sensitive option. Remove if not needed. For more information, see https://angular.dev/best-practices/security#configuring-trusted-proxy-headers
   trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto'],

@@ -4,7 +4,8 @@
           <!-- <Search class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" /> -->
           <input
             type="text"
-            autoComplete="false"
+            autocomplete="off"
+            aria-label="Search products"
             placeholder="Search products..."
             class="w-full pl-10 pr-4 py-2 border rounded-lg"
             [value]="search()"
@@ -13,6 +14,7 @@
         </div>
         <select
           class="px-4 py-2 border rounded-lg bg-white"
+          aria-label="Category"
           (change)="setCategory($event)"
           [value]="category()"
         >
@@ -23,15 +25,36 @@
         </select>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        @if(data.isLoading()){
-          <div class="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">
-            <p class="text-center text-gray-500">Loading products...</p>
-          </div>
-        } @else {
+      <div role="status">
+        @if (data.isLoading()) {
+          <p class="text-center text-gray-500" [class.sr-only]="filteredProducts().length > 0">
+            Loading products...
+          </p>
+        } @else if (data.hasValue() && filteredProducts().length === 0) {
+          <p class="text-center text-gray-500">No products match your search.</p>
+        }
+      </div>
+
+      @if (data.status() === 'error') {
+        <div role="alert" class="text-center">
+          <p class="text-gray-600">We couldn't load the products.</p>
+          <button
+            type="button"
+            (click)="data.reload()"
+            class="mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700"
+          >
+            Try again
+          </button>
+        </div>
+      } @else {
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          [class.opacity-50]="data.isLoading()"
+          [attr.aria-busy]="data.isLoading()"
+        >
           @for (product of filteredProducts(); track product.id) {
-            <a [routerLink]="['/products/' + product.id]" class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow">
-              <img [src]="product.image" width="315" height="192" [alt]="product.name" class="w-full h-48 object-cover rounded-lg mb-4" priority />
+            <a [routerLink]="['/products', product.id]" class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow">
+              <img [ngSrc]="product.image" width="315" height="192" sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" [alt]="product.name" class="w-full h-48 object-cover rounded-lg mb-4" [priority]="priorityIds().has(product.id)" />
               <div class="p-4">
                 <h3 class="text-lg font-semibold text-gray-800">{{product.name}}</h3>
                 <p class="text-gray-600 mt-1">${{product.price.toFixed(2)}}</p>
@@ -41,6 +64,6 @@
               </div>
             </a>
           }
-        }
-      </div>
+        </div>
+      }
     </div>

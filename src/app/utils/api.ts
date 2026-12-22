@@ -1,4 +1,4 @@
-import type { Product } from '../types';
+import type { Cart, Product, User } from '../types';
 
 const API_URL = 'http://localhost:3000/api';
 
@@ -9,24 +9,30 @@ const authFetchOptions: RequestInit = {
   },
 };
 
-export async function getProducts(category?: string): Promise<{ products: Product[] }> {
+export async function getProducts(
+  category?: string,
+  signal?: AbortSignal,
+): Promise<{ products: Product[] }> {
   const url = new URL(`${API_URL}/products`);
   if (category) {
     url.searchParams.set('category', category);
   }
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error('Failed to fetch products');
   return response.json();
 }
 
-export async function getProduct(id: string) {
-  const response = await fetch(`${API_URL}/products/${id}`);
+export async function getProduct(
+  id: string,
+  signal?: AbortSignal,
+): Promise<{ product: Product }> {
+  const response = await fetch(`${API_URL}/products/${encodeURIComponent(id)}`, { signal });
   if (!response.ok) throw new Error('Failed to fetch product');
   return response.json();
 }
 
-export async function getCart() {
-  const response = await fetch(`${API_URL}/cart`, authFetchOptions);
+export async function getCart(signal?: AbortSignal): Promise<{ cart: Cart }> {
+  const response = await fetch(`${API_URL}/cart`, { ...authFetchOptions, signal });
   if (!response.ok) throw new Error('Failed to fetch cart');
   return response.json();
 }
@@ -42,7 +48,7 @@ export async function addToCart(productId: string, quantity: number) {
 }
 
 export async function updateCartItem(productId: string, quantity: number) {
-  const response = await fetch(`${API_URL}/cart/items/${productId}`, {
+  const response = await fetch(`${API_URL}/cart/items/${encodeURIComponent(productId)}`, {
     ...authFetchOptions,
     method: 'PUT',
     body: JSON.stringify({ quantity }),
@@ -52,7 +58,7 @@ export async function updateCartItem(productId: string, quantity: number) {
 }
 
 export async function removeFromCart(productId: string) {
-  const response = await fetch(`${API_URL}/cart/items/${productId}`, {
+  const response = await fetch(`${API_URL}/cart/items/${encodeURIComponent(productId)}`, {
     ...authFetchOptions,
     method: 'DELETE',
   });
@@ -79,13 +85,14 @@ export async function logout() {
   return response.json();
 }
 
-interface ShippingAddress {
-  street: '';
-  city: '';
-  state: '';
-  country: '';
-  zip: '';
+export interface ShippingAddress {
+  street: string;
+  city: string;
+  state: string;
+  country: string;
+  zip: string;
 }
+
 export async function checkout(shippingAddress: ShippingAddress) {
   const response = await fetch(`${API_URL}/orders`, {
     ...authFetchOptions,
@@ -99,10 +106,8 @@ export async function checkout(shippingAddress: ShippingAddress) {
   return response.json();
 }
 
-export async function getProfile() {
-  const response = await fetch('http://localhost:3000/api/users/profile', {
-    ...authFetchOptions,
-  });
+export async function getProfile(signal?: AbortSignal): Promise<{ user: User }> {
+  const response = await fetch(`${API_URL}/users/profile`, { ...authFetchOptions, signal });
   if (!response.ok) throw new Error('Failed to fetch user profile');
   return response.json();
 }

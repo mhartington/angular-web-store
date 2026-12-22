@@ -1,55 +1,55 @@
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-  ChangeDetectionStrategy,
-} from '@angular/core';
-import { Product } from '../../types';
+import { Component, computed, linkedSignal, resource, signal } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { QueryState } from '../../services/state.service';
+import { Product } from '../../types';
 import { getProducts } from '../../utils/api';
 
-interface ProductResponse {
-  products: Product[];
-}
+const PRIORITY_IMAGE_COUNT = 4;
+
 @Component({
   selector: 'app-product-list',
   templateUrl: './product-list.component.html',
-  imports: [RouterLink],
+  imports: [NgOptimizedImage, RouterLink],
 })
 export class ProductList {
-  readonly queryState = inject(QueryState);
-  category = signal('');
-  search = signal('');
-  data = this.queryState.query<ProductResponse>({
-    key: `products`,
-    queryFn: () => getProducts(this.category()!),
-  });
-  filteredProducts = computed(
-    () =>
-      this.data
-        .value()
-        ?.products?.filter((product) =>
-          product.name.toLowerCase().includes(this.search().toLowerCase()),
-        ) || [],
-  );
+  readonly category = signal('');
+  readonly search = signal('');
 
-  constructor() {
-    effect(() => {
-      this.data.reload();
-    });
-  }
+  readonly data = resource({
+    // Reuses the server-rendered products on hydration instead of fetching them again.
+    id: 'products',
+    params: () => ({ category: this.category() }),
+    loader: ({ params, abortSignal }) => getProducts(params.category, abortSignal),
+  });
+
+  // Keeps the previous products on screen while another category loads.
+  readonly products = linkedSignal<Product[] | undefined, Product[]>({
+    source: () => (this.data.hasValue() ? this.data.value().products : undefined),
+    computation: (products, previous) => products ?? previous?.value ?? [],
+  });
+
+  readonly filteredProducts = computed(() => {
+    const search = this.search().toLowerCase();
+    return this.products().filter((product) => product.name.toLowerCase().includes(search));
+  });
+
+  // Fixed after the first load: NgOptimizedImage throws in dev mode if `priority` changes on a
+  // rendered image, which would happen if it followed the position in the filtered list.
+  readonly priorityIds = linkedSignal<Product[], Set<string>>({
+    source: this.products,
+    computation: (products, previous) =>
+      previous?.value.size
+        ? previous.value
+        : new Set(products.slice(0, PRIORITY_IMAGE_COUNT).map((product) => product.id)),
+  });
 
   setCategory(event: Event) {
     const target = event.target as HTMLSelectElement;
-    const category = target.value;
-    this.category.set(category);
+    this.category.set(target.value);
   }
+
   setSearch(event: Event) {
     const target = event.target as HTMLInputElement;
-    const searchTerm = target.value;
-    this.search.set(searchTerm);
+    this.search.set(target.value);
   }
 }

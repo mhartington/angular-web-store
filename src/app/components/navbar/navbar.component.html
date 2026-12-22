@@ -1,4 +1,4 @@
-<nav class="bg-white shadow-sm sticky top-0">
+<nav class="bg-white shadow-sm sticky top-0 z-10">
   <div class="container mx-auto px-4">
     <div class="flex items-center justify-between h-16">
       <a routerLink="/" class="text-xl font-bold text-gray-800"> E-Shop </a>
@@ -6,25 +6,33 @@
       <div class="flex items-center space-x-4">
         <!-- Cart Link -->
         @if (isAuthenticated()) {
-          <a routerLink="/cart" class="relative">
+          <a
+            routerLink="/cart"
+            class="relative"
+            [attr.aria-label]="'Cart, ' + itemCount() + (itemCount() === 1 ? ' item' : ' items')"
+          >
             <mat-icon
               fontIcon="shopping_cart"
+              aria-hidden="true"
               class="h-6 w-6 text-gray-600"
             ></mat-icon>
-            @if(cartItems().quantity){
-              <span class="absolute -top-2 -right-2 bg-blue-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">{{cartItems().quantity}}</span>
+            @if (itemCount()) {
+              <span class="absolute -top-2 -right-2 bg-blue-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">{{ itemCount() }}</span>
             }
           </a>
           <button
+            type="button"
+            aria-label="Log out"
             class="flex items-center text-gray-600 hover:text-gray-800"
             (click)="logOutAccount()"
           >
-            <mat-icon fontIcon="logout" class="h-6 w-6"></mat-icon>
+            <mat-icon fontIcon="logout" aria-hidden="true" class="h-6 w-6"></mat-icon>
           </button>
         } @else {
-          <a routerLink="/login">
+          <a routerLink="/login" aria-label="Log in">
             <mat-icon
               fontIcon="person_outline"
+              aria-hidden="true"
               class="h-6 w-6 text-gray-600"
             ></mat-icon>
           </a>
